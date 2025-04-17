@@ -681,3 +681,40 @@ procdump(void)
     printf("\n");
   }
 }
+
+int sys_info_logic(int param){ // sys_info core logic
+  if(param == 0){
+    int count = 0;
+    for (int i = 0; i < NPROC; i++) {
+      enum procstate state = proc[i].state;
+      if (state == RUNNING || state == RUNNABLE || state == SLEEPING || state == ZOMBIE) {
+        count++;
+      }
+    }
+    return count;
+  }
+  else if (param == 1) {
+    extern int global_syscall_count;  // from syscall.c
+    return global_syscall_count-1; // to make sure current system call is not counted.
+  }
+  else if(param == 2){
+    extern struct {
+      struct spinlock lock;
+      struct run *freelist;
+    } kmem;
+
+    int count = 0;
+    struct run *curr;
+
+    acquire(&kmem.lock);
+    for (curr = kmem.freelist; curr != 0; curr = curr->next){
+      count++;
+    }
+    release(&kmem.lock);
+    
+    return count;
+  }
+  else{
+    return -1;
+  }
+}

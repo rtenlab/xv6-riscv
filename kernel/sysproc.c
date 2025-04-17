@@ -89,3 +89,11 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_info(void) // sys_info template
+{
+  int param;
+  argint(0, &param);
+  return sys_info_logic(param);
+}
