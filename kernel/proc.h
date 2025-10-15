@@ -1,4 +1,5 @@
 // Saved registers for kernel context switches.
+
 struct context {
   uint64 ra;
   uint64 sp;
@@ -27,7 +28,7 @@ struct cpu {
 };
 
 extern struct cpu cpus[NCPU];
-
+extern int counter;
 // per-process data for the trap handling code in trampoline.S.
 // sits in a page by itself just under the trampoline page in the
 // user page table. not specially mapped in the kernel page table.
@@ -91,6 +92,7 @@ struct proc {
   int killed;                  // If non-zero, have been killed
   int xstate;                  // Exit status to be returned to parent's wait
   int pid;                     // Process ID
+  int syscalls_made;            // total number of system calls 
 
   // wait_lock must be held when using this:
   struct proc *parent;         // Parent process
@@ -105,3 +107,4 @@ struct proc {
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
 };
+

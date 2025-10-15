@@ -5,6 +5,7 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "pinfo.h"
 
 uint64
 sys_exit(void)
@@ -89,3 +90,28 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+uint64
+sys_sysinfo(int)
+{
+  int param;
+  argint(0, &param);
+  return sysinfo(param);
+}
+
+uint64
+sys_procinfo(void)
+{
+  uint64 uaddr; // user pointer 
+
+  argaddr(0, &uaddr);  //validate pointer argument 
+  if (uaddr == 0)
+    return -1; 
+
+  struct pinfo k; 
+  //fail to copy user space 
+  if (copyout(myproc()->pagetable, uaddr, (char *)&k, sizeof(k)) < 0)
+    return -1; 
+  return procinfo((struct pinfo *)uaddr); 
+}
+
+

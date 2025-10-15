@@ -5,6 +5,8 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "kalloc.h"
+#include "pinfo.h"
 
 struct cpu cpus[NCPU];
 
@@ -124,6 +126,8 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->syscalls_made = 0; //PART2: initializing it here 
+
 
   // Allocate a trapframe page.
   if((p->trapframe = (struct trapframe *)kalloc()) == 0){
@@ -681,3 +685,47 @@ procdump(void)
     printf("\n");
   }
 }
+
+int 
+sysinfo(int param){
+  int count = 0;
+  struct proc *p;
+
+  if (param == 0) {
+    for(p = proc; p < &proc[NPROC]; p++){
+      if(p->state != UNUSED){
+        count++;
+      }
+    }
+    return count;
+  }
+  else if (param == 1){
+      return counter-1;
+  }
+  else if (param == 2){
+    return freepagesCount();
+  }
+  return -1;
+}
+
+int 
+procinfo(struct pinfo *in)
+{
+  struct proc *p = myproc(); 
+  struct pinfo k; 
+
+  if (in == 0)
+    return -1;
+  int count = p->syscalls_made;
+  k.ppid = p->parent ? p->parent->pid : 0;
+  k.syscall_count = count-1;
+
+  k.page_usage = (p->sz + PGSIZE - 1) / PGSIZE;
+
+  if (copyout(p->pagetable, (uint64)in, (char *)&k, sizeof(k)) < 0)
+    return -1;
+
+  return 0;
+}
+
+
